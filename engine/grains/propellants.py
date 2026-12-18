@@ -2,8 +2,7 @@ class Propellant:
     def __init__(
         self,
         name,
-        a,
-        n,
+        propellant_table,
         stagnation_temperature,
         specific_gas_constant,
         gamma_chamber,
@@ -11,8 +10,7 @@ class Propellant:
         c_star=None,
     ):
         self.name = name
-        self.a = a
-        self.n = n
+        self.propellant_table = propellant_table
         self.stagnation_temperature = stagnation_temperature
         self.specific_gas_constant = specific_gas_constant
         self.gamma_chamber = gamma_chamber
@@ -21,8 +19,7 @@ class Propellant:
 
     def get_propellant_data(self, key=None):
         data = {
-            'a': self.a,
-            'n': self.n,
+            'propellant_table': self.propellant_table,
             'stagnation_temperature': self.stagnation_temperature,
             'specific_gas_constant': self.specific_gas_constant,
             'gamma_chamber': self.gamma_chamber,
@@ -36,8 +33,13 @@ class Propellant:
 def default_apcp():
     return Propellant(
         name='APCP',
-        a=0.0045,
-        n=0.32,
+        propellant_table = [
+            (0.103, 0.779, 8.875, 0.619),
+            (0.779, 2.572, 7.553, -0.009),
+            (2.572, 5.930, 3.841, 0.688),
+            (5.930, 8.502, 17.2, -0.148),
+            (8.502, 11.20, 4.775, 0.442),
+        ],
         stagnation_temperature=1650,
         specific_gas_constant=220.0,
         gamma_chamber=1.30,
@@ -49,11 +51,16 @@ def Nakka_KNSB():
     # Richard Nakka's KNSB data
     return Propellant(
         name='NakkaKNSB',
-        a=3.84,  ## This is in mm/(s * MPa^n) as per Nakka's data
-        n=0.688,  
+        propellant_table = [
+            (0.103, 0.779, 8.875, 0.619),
+            (0.779, 2.572, 7.553, -0.009),
+            (2.572, 5.930, 3.841, 0.688),
+            (5.930, 8.502, 17.2, -0.148),
+            (8.502, 11.20, 4.775, 0.442),
+        ],
         stagnation_temperature=1600,
         specific_gas_constant=208.53,
         gamma_chamber=1.32,
         gamma_nozzle=1.042,
-        c_star=908.3, 
+        c_star=890, 
     )

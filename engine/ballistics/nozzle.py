@@ -48,6 +48,7 @@ class Nozzle:
         )
 
     def _mach_from_area_ratio(self, area_ratio, gamma):
+        # Fazer função específica pro método da bisseção
         """Solve A/A* = f(M) for M (supersonic branch) using bisection."""
         if area_ratio <= 1.0:
             return 1.0
@@ -59,11 +60,10 @@ class Nozzle:
             mid = 0.5 * (low + high)
             val = self._area_mach_ratio(mid, gamma)
             
-            # Correção da lógica de busca supersônica:
             if val > area_ratio:
-                high = mid  # val é maior que o alvo -> o Mach verdadeiro é menor que mid
+                high = mid 
             else:
-                low = mid   # val é menor que o alvo -> o Mach verdadeiro é maior que mid
+                low = mid  
 
         return 0.5 * (low + high)
 
@@ -79,11 +79,8 @@ class Nozzle:
         T0 = data.get('stagnation_temperature', 300.0)
 
         Me = self._mach_from_area_ratio(self.expansion_ratio, gamma)
-        # static temperature at exit
         Te = T0 / (1.0 + (gamma - 1.0) / 2.0 * Me * Me)
-        # exit velocity
         ve = Me * math.sqrt(gamma * R * Te)
-        # exit (static) pressure using isentropic relation
         pe = chamber_pressure * (1.0 + (gamma - 1.0) / 2.0 * Me * Me) ** (-gamma / (gamma - 1.0))
         return ve, pe, Me
 

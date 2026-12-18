@@ -45,7 +45,7 @@ class BatesGrains:
         self.propellant = propellant
 
     def get_burn_area(self):
-        """Return the total burning surface area of all grains.
+        """Retursn the total burning surface area of all grains.
 
         Returns:
 
@@ -74,28 +74,18 @@ class BatesGrains:
         """
         return (np.pi / 4.0) * (self.grain_core**2)
 
-    def get_regression_rate(self, chamber_pressure_pa):
-        """Calculate the burn regression rate from chamber pressure.
+    def get_regression_rate(self, chamber_pressure_pa, propellant_table=None):
+        if propellant_table is None:
+            propellant_table = self.propellant.get_propellant_data('propellant_table')
 
-        Arguments:
+        p_mpa = float(chamber_pressure_pa) / 1e6
+        p_mpa = min(max(p_mpa, propellant_table[0][0]), propellant_table[-1][1])
 
-        chamber_pressure_pa: float (Pa)
-        - chamber_pressure_pa: Pressure in pascals.
-
-        Returns:
-
-        float (m/s)
-        - Burn regression rate in meters per second.
-        """
-        a = self.propellant.get_propellant_data('a')
-        n = self.propellant.get_propellant_data('n')
-
-        p_mpa = max(float(chamber_pressure_pa) / 1e6, 0.1)
-        r_mms = a * (p_mpa ** n)
-        r_ms = r_mms / 1000.0
-
-        return r_ms
-
+        for p_min, p_max, a, n in propellant_table:
+            if p_min <= p_mpa <= p_max:
+                return a * p_mpa**n / 1000.0  # m/s
+        return 0.0
+   
     def regression(self, time_step, regression_rate):
         """Update the grain geometry based on burn regression.
 
@@ -107,6 +97,7 @@ class BatesGrains:
         regression_rate: float (m/s)
         - regression_rate: Burn regression rate in meters per second.
         """
+    
         dr = regression_rate * time_step
 
         self.grain_core += 2.0 * dr

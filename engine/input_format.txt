@@ -1,0 +1,4 @@
+## ARQUIVO TEMPLATE PARA CONSTANTES
+
+atmospheric_pressure = 101325
+gas_constant = 8314.462618
